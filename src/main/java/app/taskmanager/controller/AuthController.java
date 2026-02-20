@@ -28,27 +28,26 @@ public class AuthController {
     private final UserService userService;
 
     @PostMapping("/registration")
-    public ResponseEntity<Void> registerUser (@Valid @RequestBody UserDTO userDTO){
+    public ResponseEntity<Void> registerUser(@Valid @RequestBody UserDTO userDTO) {
         log.info("Called method registerUser");
         userService.addUser(userDTO);
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
     @PostMapping("/sign-in")
-    public ResponseEntity<JwtAuthentificationDTO> singIn(@RequestBody UserCredentialsDTO userCredentialsDTO){
+    public ResponseEntity<JwtAuthentificationDTO> singIn(@RequestBody UserCredentialsDTO userCredentialsDTO) {
         try {
             JwtAuthentificationDTO jwtAuthentificationDTO = userService.singIn(userCredentialsDTO);
             return ResponseEntity.ok(jwtAuthentificationDTO);
-        }catch (AuthenticationException e){
-            throw new RuntimeException("Authentification failed"+ e.getMessage());
+        } catch (AuthenticationException e) {
+            throw new RuntimeException("Authentification failed" + e.getMessage());
         }
     }
 
     @PostMapping("/refresh")
-    public JwtAuthentificationDTO refresh (@RequestBody RefreshTokenDTO refreshTokenDTO) throws Exception {
+    public JwtAuthentificationDTO refresh(@RequestBody RefreshTokenDTO refreshTokenDTO) throws Exception {
         return userService.refreshToken(refreshTokenDTO);
     }
-
 
 
 }

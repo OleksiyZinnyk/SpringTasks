@@ -12,7 +12,7 @@ public class UserDTO {
     @NotBlank(message = "Cannot be empty")
     private String email;
     @NotBlank(message = "Cannot be empty")
-    @Size(min = 7,max = 20)
+    @Size(min = 7, max = 20)
     private String password;
 
     public String getUserName() {

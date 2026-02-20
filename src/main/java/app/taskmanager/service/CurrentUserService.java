@@ -13,7 +13,7 @@ public class CurrentUserService {
                 .getContext()
                 .getAuthentication()
                 .getPrincipal();
-        return userDetails.user(); // или userDetails.getUser()
+        return userDetails.user();
     }
 
     public Long getCurrentUserId() {

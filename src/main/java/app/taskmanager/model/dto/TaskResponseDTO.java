@@ -11,7 +11,7 @@ public class TaskResponseDTO {
     private String taskTitle;
     private String taskDescription;
     private Status taskStatus;
-    private LocalDate taskDeadLine;  // Добавить
+    private LocalDate taskDeadLine;
     private Long userId;
     private String userName;
 }
