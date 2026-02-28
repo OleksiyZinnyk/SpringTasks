@@ -5,12 +5,14 @@ import app.taskmanager.model.dto.TaskUpdateDTO;
 import app.taskmanager.model.entity.Status;
 import app.taskmanager.model.entity.Task;
 import app.taskmanager.model.dto.TaskDTO;
+import app.taskmanager.model.entity.TaskPriority;
 import app.taskmanager.model.entity.User;
 import app.taskmanager.repository.TaskRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -61,8 +63,16 @@ public class TaskService {
         task.setTaskDescription(taskDTO.getTaskDescription());
         task.setTaskStatus(Status.NEW);
         task.setUser(currentUser);
-        task.setTaskDeadLine(taskDTO.getTaskDeadLine());
-
+        if (taskDTO.getTaskDeadLine() == null) {
+            task.setTaskDeadLine(LocalDate.now().plusDays(2));
+        } else {
+            task.setTaskDeadLine(taskDTO.getTaskDeadLine());
+        }
+        if (taskDTO.getTaskPriority() == null) {
+            task.setTaskPriority(TaskPriority.MEDIUM);
+        } else {
+            task.setTaskPriority(TaskPriority.valueOf(taskDTO.getTaskPriority()));
+        }
         Task savedTask = taskRepository.save(task);
         return mapToResponseDTO(savedTask);
     }
@@ -119,6 +129,7 @@ public class TaskService {
         dto.setTaskTitle(task.getTaskTitle());
         dto.setTaskDescription(task.getTaskDescription());
         dto.setTaskStatus(task.getTaskStatus());
+        dto.setTaskPriority(task.getTaskPriority());
         dto.setTaskDeadLine(task.getTaskDeadLine());
 
         if (task.getUser() != null) {

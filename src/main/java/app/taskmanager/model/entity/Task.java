@@ -25,6 +25,9 @@ public class Task {
     @Enumerated(EnumType.STRING)
     private Status taskStatus;
 
+    @Enumerated(EnumType.STRING)
+    private TaskPriority taskPriority;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
@@ -34,10 +37,11 @@ public class Task {
     public Task() {
     }
 
-    public Task(String taskTitle, String taskDescription, Status taskStatus, LocalDate taskDeadLine) {
+    public Task(String taskTitle, String taskDescription, Status taskStatus, TaskPriority taskPriority, LocalDate taskDeadLine) {
         this.taskTitle = taskTitle;
         this.taskDescription = taskDescription;
         this.taskStatus = taskStatus;
         this.taskDeadLine = taskDeadLine;
+        this.taskPriority = taskPriority;
     }
 }

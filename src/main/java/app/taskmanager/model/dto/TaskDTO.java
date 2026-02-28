@@ -20,4 +20,6 @@ public class TaskDTO {
     @Future(message = "Deadline must be in the future")
     private LocalDate taskDeadLine;
 
+    private String taskPriority;
+
 }
