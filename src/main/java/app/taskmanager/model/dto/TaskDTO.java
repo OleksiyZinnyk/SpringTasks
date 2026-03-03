@@ -1,10 +1,10 @@
 package app.taskmanager.model.dto;
 
-import app.taskmanager.model.entity.Status;
 import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
+
 import java.time.LocalDate;
 
 @Data

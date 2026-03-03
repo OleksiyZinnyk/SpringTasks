@@ -9,6 +9,8 @@ import app.taskmanager.model.entity.TaskPriority;
 import app.taskmanager.model.entity.User;
 import app.taskmanager.repository.TaskRepository;
 import jakarta.persistence.EntityNotFoundException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -18,6 +20,7 @@ import java.util.List;
 @Service
 public class TaskService {
 
+    private static final Logger log = LoggerFactory.getLogger(TaskService.class);
 
     private final TaskRepository taskRepository;
     private final CurrentUserService currentUserService;
@@ -28,6 +31,7 @@ public class TaskService {
     }
 
     public List<TaskResponseDTO> findAllUserTasks() {
+        log.info("Finding all tasks for current user");
         Long currentUserId = currentUserService.getCurrentUserId();
 
         return taskRepository.findByUserId(currentUserId)
@@ -37,6 +41,7 @@ public class TaskService {
     }
 
     public TaskResponseDTO findById(Long id) {
+        log.info("Finding task by ID: {} for current user", id);
         Long currentUserId = currentUserService.getCurrentUserId();
 
         Task task = taskRepository.findByIdAndUserId(id, currentUserId)
@@ -47,6 +52,7 @@ public class TaskService {
     }
 
     public List<TaskResponseDTO> findAllByTaskStatus(Status status) {
+        log.info("Finding all tasks with status: {} for current user", status);
         Long currentUserId = currentUserService.getCurrentUserId();
 
         return taskRepository.findAllByUserIdAndTaskStatus(currentUserId, status)
@@ -56,6 +62,7 @@ public class TaskService {
     }
 
     public TaskResponseDTO createNewTask(TaskDTO taskDTO) {
+        log.info("Creating new task with title: {}", taskDTO.getTaskTitle());
         User currentUser = currentUserService.getCurrentUser();
 
         Task task = new Task();
@@ -78,6 +85,7 @@ public class TaskService {
     }
 
     public TaskResponseDTO updateTask(Long id, TaskUpdateDTO taskUpdateDTO) {
+        log.info("Updating task ID: {}", id);
         Long currentUserId = currentUserService.getCurrentUserId();
 
         Task task = taskRepository.findByIdAndUserId(id, currentUserId)
@@ -101,6 +109,7 @@ public class TaskService {
     }
 
     public TaskResponseDTO makeTaskCompleted(Long id) {
+        log.info("Marking task ID: {} as COMPLETED", id);
         Long currentUserId = currentUserService.getCurrentUserId();
 
         Task task = taskRepository.findByIdAndUserId(id, currentUserId)
@@ -113,6 +122,7 @@ public class TaskService {
     }
 
     public void deleteTask(Long id) {
+        log.info("Deleting task ID: {}", id);
         Long currentUserId = currentUserService.getCurrentUserId();
 
         if (!taskRepository.existsByIdAndUserId(id, currentUserId)) {
@@ -124,6 +134,7 @@ public class TaskService {
     }
 
     private TaskResponseDTO mapToResponseDTO(Task task) {
+        log.debug("Mapping task ID: {} to ResponseDTO", task.getId());
         TaskResponseDTO dto = new TaskResponseDTO();
         dto.setId(task.getId());
         dto.setTaskTitle(task.getTaskTitle());

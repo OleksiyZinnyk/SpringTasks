@@ -29,13 +29,14 @@ public class AuthController {
 
     @PostMapping("/registration")
     public ResponseEntity<Void> registerUser(@Valid @RequestBody UserDTO userDTO) {
-        log.info("Called method registerUser");
+        log.info("REST request - POST /registration called");
         userService.addUser(userDTO);
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
     @PostMapping("/sign-in")
     public ResponseEntity<JwtAuthentificationDTO> singIn(@RequestBody UserCredentialsDTO userCredentialsDTO) {
+        log.info("REST request - POST /sign-in called");
         try {
             JwtAuthentificationDTO jwtAuthentificationDTO = userService.singIn(userCredentialsDTO);
             return ResponseEntity.ok(jwtAuthentificationDTO);
@@ -46,6 +47,7 @@ public class AuthController {
 
     @PostMapping("/refresh")
     public JwtAuthentificationDTO refresh(@RequestBody RefreshTokenDTO refreshTokenDTO) throws Exception {
+        log.info("REST request - POST /refresh called");
         return userService.refreshToken(refreshTokenDTO);
     }
 

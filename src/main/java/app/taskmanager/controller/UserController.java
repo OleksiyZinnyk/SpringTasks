@@ -26,6 +26,7 @@ public class UserController {
 
     @DeleteMapping("/delete")
     public ResponseEntity<Void> deleteAccount(@RequestBody @Valid DeleteAccountRequestDTO request) throws AuthenticationException {
+        log.info("REST request - DELETE /delete called");
         userService.deleteCurrentUser(request.getPassword());
         return ResponseEntity.noContent().build();
     }

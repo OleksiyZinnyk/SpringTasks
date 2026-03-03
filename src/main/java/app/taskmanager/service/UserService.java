@@ -8,6 +8,8 @@ import app.taskmanager.model.dto.UserDTO;
 import app.taskmanager.repository.TaskRepository;
 import app.taskmanager.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -20,6 +22,8 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class UserService {
 
+    private static final Logger log = LoggerFactory.getLogger(UserService.class);
+
     private final UserRepository userRepository;
     private final JwtService jwtService;
     private final PasswordEncoder passwordEncoder;
@@ -27,6 +31,7 @@ public class UserService {
     private final TaskRepository taskRepository;
 
     public User addUser(UserDTO userDTO) {
+        log.info("Adding new user with email: {}, username: {}", userDTO.getEmail(), userDTO.getUserName());
         String encodedPassword = passwordEncoder.encode(userDTO.getPassword());
 
         User user = new User(
@@ -38,11 +43,13 @@ public class UserService {
     }
 
     public JwtAuthentificationDTO singIn(UserCredentialsDTO userCredentialsDTO) throws AuthenticationException {
+        log.info("User attempting to sign in with email: {}", userCredentialsDTO.getEmail());
         User user = findByCredentials(userCredentialsDTO);
         return jwtService.generateAuthToken(user.getEmail());
     }
 
     public JwtAuthentificationDTO refreshToken(RefreshTokenDTO refreshTokenDTO) throws Exception {
+        log.info("Attempting to refresh token");
         String refreshToken = refreshTokenDTO.getRefreshToken();
         if (refreshToken != null && jwtService.validateJwtToken(refreshToken)) {
             User user = findByEmail(jwtService.getEmailFromToken(refreshToken));
@@ -52,6 +59,7 @@ public class UserService {
     }
 
     public User findByCredentials(UserCredentialsDTO userCredentialsDTO) throws AuthenticationException {
+        log.info("Finding user by credentials for email: {}", userCredentialsDTO.getEmail());
         Optional<User> optionalUser = userRepository.findByEmail(userCredentialsDTO.getEmail());
         if (optionalUser.isPresent()) {
             User user = optionalUser.get();
@@ -63,12 +71,14 @@ public class UserService {
     }
 
     private User findByEmail(String email) throws Exception {
+        log.info("Finding user by email: {}", email);
         return userRepository.findByUserName(email).orElseThrow(() -> new Exception(String.format("User with email %% not found", email)));
     }
 
     @Transactional
     public void deleteCurrentUser(String password) throws AuthenticationException {
         User currentUser = currentUserService.getCurrentUser();
+        log.info("User ID: {}, email: {} attempting to delete account", currentUser.getId(), currentUser.getEmail());
 
         if (!passwordEncoder.matches(password, currentUser.getPassword())) {
             throw new AuthenticationException("Invalid password");
